@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GUILD GLORY — ADMIN</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--neon:#00f5d4;--neon2:#7b2fff;--red:#ff2d55;--gold:#ffd60a;--green:#00ff88;
+  --bg:#060610;--bg2:#0d0d1f;--card:rgba(0,245,212,0.04);--border:rgba(0,245,212,0.15);--text:#c8d8e8;--dim:#4a6070;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(0,245,212,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,212,0.025) 1px,transparent 1px);background-size:36px 36px;animation:gridPulse 5s ease-in-out infinite;pointer-events:none;z-index:0;}
+@keyframes gridPulse{0%,100%{opacity:.5}50%{opacity:1}}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.06) 2px,rgba(0,0,0,0.06) 4px);pointer-events:none;z-index:9999;}
+.particles{position:fixed;inset:0;pointer-events:none;z-index:1;}
+.p{position:absolute;width:2px;height:2px;background:var(--neon);border-radius:50%;animation:floatP linear infinite;}
+@keyframes floatP{0%{transform:translateY(100vh);opacity:0}10%{opacity:.6}90%{opacity:.6}100%{transform:translateY(-20px);opacity:0}}
+
+/* LOADING */
+#loadingScreen{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;}
+#loadingScreen.hidden{display:none;}
+.loader-title{font-family:'Orbitron',monospace;font-size:24px;font-weight:900;color:var(--neon);letter-spacing:6px;text-shadow:0 0 20px var(--neon);}
+.loader-ring{width:44px;height:44px;border:3px solid rgba(0,245,212,0.2);border-top-color:var(--neon);border-radius:50%;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-text{font-size:10px;color:var(--dim);letter-spacing:4px;}
+
+/* LOGIN */
+#adminLogin{position:fixed;inset:0;z-index:1000;background:var(--bg);display:none;align-items:center;justify-content:center;}
+#adminLogin.show{display:flex;}
+.admin-login-box{background:rgba(0,245,212,0.03);border:1px solid var(--border);border-radius:16px;padding:40px 36px;max-width:400px;width:90%;text-align:center;animation:popIn .4s ease;}
+@keyframes popIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.al-title{font-family:'Orbitron',monospace;font-size:20px;font-weight:900;letter-spacing:6px;color:var(--neon);text-shadow:0 0 20px var(--neon);margin-bottom:4px;}
+.al-sub{font-size:10px;letter-spacing:4px;color:var(--dim);margin-bottom:28px;}
+.al-input{width:100%;background:rgba(0,245,212,0.05);border:1px solid var(--border);border-radius:8px;padding:12px 14px;color:var(--neon);font-family:'Share Tech Mono',monospace;font-size:14px;outline:none;transition:all .3s;margin-bottom:14px;letter-spacing:2px;}
+.al-input::placeholder{color:var(--dim);}
+.al-input:focus{border-color:var(--neon);box-shadow:0 0 15px rgba(0,245,212,0.2);}
+.al-err{font-size:11px;color:var(--red);letter-spacing:1px;min-height:16px;margin-bottom:8px;}
+.al-btn{width:100%;padding:14px;background:transparent;border:2px solid var(--neon);border-radius:8px;color:var(--neon);font-family:'Orbitron',monospace;font-size:14px;font-weight:700;letter-spacing:5px;cursor:pointer;position:relative;overflow:hidden;transition:all .3s;}
+.al-btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(0,245,212,0.2),transparent);animation:scan 2s linear infinite;}
+@keyframes scan{0%{left:-100%}100%{left:100%}}
+.al-btn:hover{background:rgba(0,245,212,0.1);box-shadow:0 0 30px rgba(0,245,212,0.3);}
+.al-btn:disabled{opacity:.5;cursor:not-allowed;}
+.al-hint{font-size:9px;color:var(--dim);margin-top:12px;letter-spacing:1px;}
+.al-hint span{color:var(--neon);}
+
+/* SHELL */
+.shell{display:none;grid-template-columns:220px 1fr;grid-template-rows:56px 1fr;min-height:100vh;position:relative;z-index:2;}
+.shell.visible{display:grid;}
+.topbar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:rgba(6,6,16,0.95);border-bottom:1px solid var(--border);backdrop-filter:blur(20px);position:sticky;top:0;z-index:100;}
+.topbar-left{display:flex;align-items:center;gap:16px;}
+.logo-text{font-family:'Orbitron',monospace;font-size:16px;font-weight:900;color:var(--neon);letter-spacing:6px;text-shadow:0 0 18px var(--neon);}
+.logo-badge{background:linear-gradient(135deg,rgba(255,45,85,0.2),rgba(123,47,255,0.2));border:1px solid rgba(255,45,85,0.5);border-radius:4px;padding:2px 8px;font-size:9px;color:var(--red);letter-spacing:3px;}
+.topbar-right{display:flex;align-items:center;gap:16px;}
+.live-badge{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--green);letter-spacing:2px;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:blink .9s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.time-display{font-size:11px;color:var(--dim);letter-spacing:1px;}
+.admin-chip{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:5px 14px;font-size:11px;color:var(--neon);}
+.admin-avatar{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--neon),var(--neon2));display:flex;align-items:center;justify-content:center;font-size:10px;color:#000;font-weight:700;}
+.logout-btn{background:transparent;border:1px solid rgba(255,45,85,0.3);border-radius:6px;padding:5px 12px;color:var(--red);font-family:'Share Tech Mono',monospace;font-size:10px;cursor:pointer;letter-spacing:2px;transition:all .2s;}
+.logout-btn:hover{background:rgba(255,45,85,0.1);}
+.sidebar{background:rgba(6,6,16,0.9);border-right:1px solid var(--border);padding:20px 0;overflow-y:auto;backdrop-filter:blur(20px);}
+.nav-section{margin-bottom:20px;}
+.nav-section-label{font-size:9px;color:var(--dim);letter-spacing:4px;padding:0 20px 8px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;font-size:11px;color:var(--dim);letter-spacing:1px;border-left:2px solid transparent;transition:all .25s;}
+.nav-item:hover{color:var(--text);background:rgba(0,245,212,0.04);border-left-color:rgba(0,245,212,0.3);}
+.nav-item.active{color:var(--neon);background:rgba(0,245,212,0.07);border-left-color:var(--neon);}
+.nav-icon{font-size:14px;width:18px;text-align:center;}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;padding:1px 6px;border-radius:10px;font-weight:700;min-width:18px;text-align:center;}
+.nav-badge.green{background:var(--green);color:#000;}
+
+/* CONTENT */
+.content{overflow-y:auto;padding:24px;background:transparent;}
+.page{display:none;animation:fadeUp .4s ease;}
+.page.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.page-hd{margin-bottom:20px;}
+.page-hd h2{font-family:'Orbitron',monospace;font-size:18px;font-weight:900;color:var(--neon);letter-spacing:4px;text-shadow:0 0 15px var(--neon);}
+.page-hd p{font-size:10px;color:var(--dim);letter-spacing:3px;margin-top:4px;}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 16px;transition:transform .2s,box-shadow .2s;}
+.stat-card:hover{transform:translateY(-3px);box-shadow:0 8px 32px rgba(0,245,212,0.15);}
+.stat-icon{font-size:22px;margin-bottom:10px;}
+.stat-label{font-size:9px;color:var(--dim);letter-spacing:3px;margin-bottom:6px;}
+.stat-val{font-family:'Orbitron',monospace;font-size:26px;font-weight:900;color:var(--neon);}
+.stat-card.red .stat-val{color:var(--red);}
+.stat-card.gold .stat-val{color:var(--gold);}
+.stat-bar-wrap{height:3px;background:rgba(0,245,212,0.1);border-radius:2px;margin-top:10px;overflow:hidden;}
+.stat-bar{height:100%;border-radius:2px;background:var(--neon);transition:width .6s ease;}
+.stat-card.red .stat-bar{background:var(--red);}
+.stat-card.gold .stat-bar{background:var(--gold);}
+
+/* PANEL */
+.row-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px;}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);background:rgba(0,245,212,0.03);}
+.panel-title{font-size:11px;color:var(--neon);letter-spacing:3px;}
+.panel-badge{font-size:9px;background:rgba(0,245,212,0.1);border:1px solid rgba(0,245,212,0.2);color:var(--neon);padding:2px 8px;border-radius:10px;}
+.panel-badge.red{background:rgba(255,45,85,0.1);border-color:rgba(255,45,85,0.3);color:var(--red);}
+.panel-body{padding:16px 18px;}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{font-size:9px;color:var(--dim);letter-spacing:3px;text-align:left;padding:6px 10px;border-bottom:1px solid var(--border);}
+.tbl td{padding:10px;font-size:11px;border-bottom:1px solid rgba(0,245,212,0.05);vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:rgba(0,245,212,0.03);}
+.u-name{display:flex;align-items:center;gap:8px;}
+.u-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;background:linear-gradient(135deg,var(--neon),#0090a0);color:#000;}
+.u-nm{font-size:11px;color:var(--text);}
+.u-id{font-size:9px;color:var(--dim);}
+.status-pill{display:inline-block;padding:2px 10px;border-radius:10px;font-size:9px;letter-spacing:2px;}
+.status-pill.verified{background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.3);color:var(--green);}
+.status-pill.pending,.status-pill.unverified{background:rgba(255,214,10,0.1);border:1px solid rgba(255,214,10,0.3);color:var(--gold);}
+.status-pill.banned{background:rgba(255,45,85,0.1);border:1px solid rgba(255,45,85,0.3);color:var(--red);}
+.action-btns{display:flex;gap:6px;flex-wrap:wrap;}
+.a-btn{padding:4px 10px;border-radius:6px;font-size:9px;letter-spacing:1px;cursor:pointer;border:1px solid;transition:all .2s;font-family:'Share Tech Mono',monospace;}
+.a-btn:disabled{opacity:.4;cursor:not-allowed;}
+.a-btn.approve{border-color:rgba(0,245,212,0.4);color:var(--neon);background:rgba(0,245,212,0.06);}
+.a-btn.approve:hover{background:rgba(0,245,212,0.15);}
+.a-btn.ban{border-color:rgba(255,45,85,0.4);color:var(--red);background:rgba(255,45,85,0.06);}
+.a-btn.ban:hover{background:rgba(255,45,85,0.15);}
+.a-btn.view-btn{border-color:rgba(123,47,255,0.4);color:var(--neon2);background:rgba(123,47,255,0.06);}
+.a-btn.unban{border-color:rgba(0,255,136,0.4);color:var(--green);background:rgba(0,255,136,0.06);}
+
+/* PROOF QUEUE */
+.proof-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(0,245,212,0.03);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;transition:all .2s;animation:fadeUp .3s ease;}
+.proof-item:hover{border-color:rgba(0,245,212,0.3);}
+.proof-thumb{width:40px;height:40px;border-radius:6px;background:linear-gradient(135deg,rgba(0,245,212,0.2),rgba(123,47,255,0.2));border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.proof-info{flex:1;}
+.proof-uname{font-size:11px;color:var(--text);}
+.proof-step{font-size:9px;color:var(--dim);margin-top:2px;letter-spacing:1px;}
+.proof-actions{display:flex;gap:6px;}
+.empty-state{text-align:center;padding:36px;color:var(--dim);font-size:11px;letter-spacing:2px;}
+.empty-state .e-icon{font-size:32px;margin-bottom:12px;}
+
+/* FEED */
+.feed-item{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid rgba(0,245,212,0.05);animation:fadeUp .3s ease;}
+.feed-item:last-child{border-bottom:none;}
+.feed-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:3px;}
+.feed-dot.green{background:var(--green);box-shadow:0 0 8px var(--green);}
+.feed-dot.neon{background:var(--neon);box-shadow:0 0 8px var(--neon);}
+.feed-dot.red{background:var(--red);box-shadow:0 0 8px var(--red);}
+.feed-dot.gold{background:var(--gold);box-shadow:0 0 8px var(--gold);}
+.feed-text{font-size:11px;color:var(--text);line-height:1.5;}
+.feed-time{font-size:9px;color:var(--dim);margin-top:2px;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(6,6,16,0.9);z-index:500;display:none;align-items:center;justify-content:center;backdrop-filter:blur(8px);}
+.modal-overlay.open{display:flex;animation:mFadeIn .2s ease;}
+@keyframes mFadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:32px;max-width:440px;width:90%;animation:popIn .3s ease;position:relative;max-height:90vh;overflow-y:auto;}
+.modal h3{font-family:'Orbitron',monospace;font-size:15px;color:var(--neon);letter-spacing:4px;margin-bottom:20px;}
+.modal-close-x{position:absolute;top:16px;right:16px;background:none;border:none;color:var(--dim);font-size:18px;cursor:pointer;transition:color .2s;}
+.modal-close-x:hover{color:var(--red);}
+.m-field{width:100%;background:rgba(0,245,212,0.04);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--neon);font-family:'Share Tech Mono',monospace;font-size:13px;outline:none;transition:all .3s;margin-bottom:12px;}
+.m-field:focus{border-color:var(--neon);}
+.m-field::placeholder{color:var(--dim);}
+.m-label{font-size:9px;color:var(--dim);letter-spacing:3px;margin-bottom:5px;display:block;}
+.m-btn{width:100%;padding:13px;background:linear-gradient(135deg,rgba(0,245,212,0.12),rgba(123,47,255,0.12));border:1px solid var(--neon);border-radius:8px;color:var(--neon);font-family:'Orbitron',monospace;font-size:12px;font-weight:700;letter-spacing:5px;cursor:pointer;transition:all .3s;margin-top:4px;}
+.m-btn:hover{box-shadow:0 0 25px rgba(0,245,212,0.35);}
+.m-btn.red-btn{border-color:var(--red);color:var(--red);background:rgba(255,45,85,0.08);}
+.m-btn:disabled{opacity:.5;cursor:not-allowed;}
+.udr{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(0,245,212,0.07);font-size:11px;}
+.udr:last-child{border-bottom:none;}
+.udr-k{color:var(--dim);letter-spacing:2px;}
+.udr-v{color:var(--neon);}
+.search-bar{width:100%;background:rgba(0,245,212,0.04);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--neon);font-family:'Share Tech Mono',monospace;font-size:12px;outline:none;margin-bottom:14px;transition:all .3s;letter-spacing:1px;}
+.search-bar::placeholder{color:var(--dim);}
+.search-bar:focus{border-color:var(--neon);}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(60px);background:rgba(13,13,31,0.97);border:1px solid rgba(0,245,212,0.3);color:var(--neon);padding:12px 24px;border-radius:10px;font-size:12px;letter-spacing:1px;z-index:9998;box-shadow:0 0 20px rgba(0,245,212,0.2);transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .3s;opacity:0;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+.toast.err{border-color:rgba(255,45,85,0.3);color:var(--red);}
+.toast.ok{border-color:rgba(0,255,136,0.3);color:var(--green);}
+
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:rgba(0,245,212,0.2);border-radius:2px;}
+@media(max-width:768px){.shell{grid-template-columns:1fr;}.sidebar{display:none;}.stats-row{grid-template-columns:1fr 1fr;}.row-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="particles" id="particles"></div>
+<div class="toast" id="toast"></div>
+
+<!-- LOADING -->
+<div id="loadingScreen">
+  <div class="loader-title">GUILD GLORY</div>
+  <div class="loader-ring"></div>
+  <div class="loader-text">CONNECTING TO DATABASE...</div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalBox">
+    <button class="modal-close-x" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="adminLogin">
+  <div class="admin-login-box">
+    <div class="al-title">ADMIN</div>
+    <div class="al-sub">◆ GUILD GLORY — RESTRICTED ◆</div>
+    <input class="al-input" type="email" id="alEmail" placeholder="ADMIN EMAIL" onkeydown="if(event.key==='Enter')adminLogin()"/>
+    <input class="al-input" type="password" id="alPass" placeholder="PASSWORD" onkeydown="if(event.key==='Enter')adminLogin()"/>
+    <div class="al-err" id="alErr"></div>
+    <button class="al-btn" id="loginBtn" onclick="adminLogin()">ACCESS TERMINAL</button>
+    <div class="al-hint">Default: <span>admin@gg.com</span> / <span>admin123</span></div>
+  </div>
+</div>
+
+<!-- SHELL -->
+<div class="shell" id="mainShell">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo-text">GUILD GLORY</div>
+      <div class="logo-badge">ADMIN</div>
+    </div>
+    <div class="topbar-right">
+      <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+      <div class="time-display" id="clockDisplay">--:--:--</div>
+      <div class="admin-chip"><div class="admin-avatar" id="adminInitial">A</div><span id="adminEmailDisplay">ADMIN</span></div>
+      <button class="logout-btn" onclick="adminLogout()">LOGOUT</button>
+    </div>
+  </div>
+  <div class="sidebar">
+    <div class="nav-section">
+      <div class="nav-section-label">MAIN</div>
+      <div class="nav-item active" onclick="navTo('dashboard',this)"><span class="nav-icon">⬡</span>Dashboard</div>
+      <div class="nav-item" onclick="navTo('users',this)"><span class="nav-icon">👥</span>Users <span class="nav-badge green" id="usersCount">0</span></div>
+      <div class="nav-item" onclick="navTo('proofs',this)"><span class="nav-icon">📋</span>Proof Queue <span class="nav-badge" id="proofsCount" style="display:none">0</span></div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">TOOLS</div>
+      <div class="nav-item" onclick="navTo('broadcast',this)"><span class="nav-icon">📢</span>Broadcast</div>
+      <div class="nav-item" onclick="navTo('settings',this)"><span class="nav-icon">⚙</span>Settings</div>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-hd"><h2>DASHBOARD</h2><p>REAL-TIME FIREBASE SYNC</p></div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-label">TOTAL USERS</div><div class="stat-val" id="s-total">0</div><div class="stat-bar-wrap"><div class="stat-bar" id="bar-total" style="width:0%"></div></div></div>
+        <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-label">VERIFIED</div><div class="stat-val" id="s-active" style="color:var(--green)">0</div><div class="stat-bar-wrap"><div class="stat-bar" id="bar-active" style="width:0%;background:var(--green);box-shadow:0 0 6px var(--green)"></div></div></div>
+        <div class="stat-card red"><div class="stat-icon">⏳</div><div class="stat-label">PENDING</div><div class="stat-val" id="s-pending">0</div><div class="stat-bar-wrap"><div class="stat-bar" id="bar-pending" style="width:0%"></div></div></div>
+        <div class="stat-card gold"><div class="stat-icon">📤</div><div class="stat-label">PROOF QUEUE</div><div class="stat-val" id="s-proofs">0</div><div class="stat-bar-wrap"><div class="stat-bar" id="bar-proofs" style="width:0%"></div></div></div>
+      </div>
+      <div class="row-grid">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">RECENT ACTIVITY</div><div class="panel-badge">LIVE</div></div>
+          <div class="panel-body"><div id="activityFeed"><div class="empty-state"><div class="e-icon">📡</div>Waiting...</div></div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">PENDING PROOFS</div><div class="panel-badge red" id="pendingProofBadge">0</div></div>
+          <div class="panel-body"><div id="dashProofQueue"><div class="empty-state"><div class="e-icon">✅</div>No pending proofs</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="page" id="page-users">
+      <div class="page-hd"><h2>USERS</h2><p>ALL REGISTERED PARTICIPANTS</p></div>
+      <input class="search-bar" type="text" placeholder="🔍  SEARCH BY NAME OR EMAIL..." id="userSearch" oninput="renderUsersTable()"/>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">ALL USERS</div></div>
+        <div class="panel-body" style="padding:0;">
+          <table class="tbl">
+            <thead><tr><th>USER</th><th>EMAIL</th><th>STATUS</th><th>JOINED</th><th>ACTIONS</th></tr></thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROOFS -->
+    <div class="page" id="page-proofs">
+      <div class="page-hd"><h2>PROOF QUEUE</h2><p>REVIEW SUBMITTED PROOFS</p></div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">PENDING REVIEW</div><div class="panel-badge red" id="proofQueueBadge">0</div></div>
+        <div class="panel-body"><div id="proofQueueList"><div class="empty-state"><div class="e-icon">✅</div>No pending proofs</div></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">REVIEWED HISTORY</div></div>
+        <div class="panel-body"><div id="proofHistoryList"><div class="empty-state"><div class="e-icon">📂</div>No history yet</div></div></div>
+      </div>
+    </div>
+
+    <!-- BROADCAST -->
+    <div class="page" id="page-broadcast">
+      <div class="page-hd"><h2>BROADCAST</h2><p>SEND ANNOUNCEMENTS</p></div>
+      <div style="max-width:600px;">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">NEW BROADCAST</div></div>
+          <div class="panel-body">
+            <label class="m-label">TYPE</label>
+            <select class="m-field" id="bcType" style="appearance:none;cursor:pointer;"><option value="info">📢 INFO</option><option value="warning">⚠️ WARNING</option><option value="success">🎉 SUCCESS</option><option value="urgent">🚨 URGENT</option></select>
+            <label class="m-label">TITLE</label>
+            <input class="m-field" id="bcTitle" placeholder="Title..." maxlength="80"/>
+            <label class="m-label">MESSAGE</label>
+            <textarea class="m-field" id="bcMsg" rows="4" placeholder="Message..." maxlength="500" style="resize:vertical;"></textarea>
+            <button class="m-btn" id="bcBtn" onclick="sendBroadcast()">📡 BROADCAST NOW</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">HISTORY</div></div>
+          <div class="panel-body"><div id="broadcastHistory"><div class="empty-state"><div class="e-icon">📭</div>No broadcasts yet</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="page-settings">
+      <div class="page-hd"><h2>SETTINGS</h2><p>ADMIN CREDENTIALS</p></div>
+      <div class="panel" style="max-width:500px;">
+        <div class="panel-head"><div class="panel-title">CHANGE PASSWORD</div></div>
+        <div class="panel-body">
+          <label class="m-label">ADMIN EMAIL</label>
+          <input class="m-field" id="setEmail"/>
+          <label class="m-label">NEW PASSWORD</label>
+          <input class="m-field" type="password" id="setPass" placeholder="Leave blank to keep current"/>
+          <label class="m-label">CONFIRM PASSWORD</label>
+          <input class="m-field" type="password" id="setPassConf" placeholder="Confirm password"/>
+          <button class="m-btn" onclick="saveSettings()">SAVE</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FIREBASE -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, onSnapshot, addDoc, serverTimestamp, query, where, orderBy }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCJLcVwdvzG9nuTtgJgUlCwEdgoxU17FFI",
+  authDomain: "guild-glory.firebaseapp.com",
+  projectId: "guild-glory",
+  storageBucket: "guild-glory.firebasestorage.app",
+  messagingSenderId: "424531328903",
+  appId: "1:424531328903:web:10f1ae6d00268abde65d22"
+};
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+
+// ── PARTICLES ─────────────────────────────────────────────────────
+(function(){
+  const c=document.getElementById('particles');
+  for(let i=0;i<18;i++){
+    const p=document.createElement('div');p.className='p';
+    p.style.cssText=`left:${Math.random()*100}%;animation-duration:${Math.random()*12+8}s;animation-delay:-${Math.random()*15}s;opacity:${Math.random()*.5+.1}`;
+    c.appendChild(p);
+  }
+})();
+
+// ── CLOCK ─────────────────────────────────────────────────────────
+setInterval(()=>{
+  const n=new Date();
+  document.getElementById('clockDisplay').textContent=n.toLocaleTimeString('en-IN',{hour12:false});
+},1000);
+
+// ── STATE ─────────────────────────────────────────────────────────
+let allUsers=[];
+let allProofs=[];
+let activityLog=[];
+let unsubUsers=null, unsubProofs=null;
+
+// ── SEED ADMIN CREDS ──────────────────────────────────────────────
+async function ensureAdminDoc(){
+  const ref=doc(db,'admin','creds');
+  const snap=await getDoc(ref);
+  if(!snap.exists()){
+    await setDoc(ref,{email:'admin@gg.com',password:'admin123'});
+  }
+  return (await getDoc(ref)).data();
+}
+
+// ── HIDE LOADING ──────────────────────────────────────────────────
+ensureAdminDoc().then(()=>{
+  document.getElementById('loadingScreen').classList.add('hidden');
+  document.getElementById('adminLogin').classList.add('show');
+}).catch(()=>{
+  document.getElementById('loadingScreen').classList.add('hidden');
+  document.getElementById('adminLogin').classList.add('show');
+});
+
+// ── LOGIN ─────────────────────────────────────────────────────────
+window.adminLogin = async function(){
+  const email=document.getElementById('alEmail').value.trim().toLowerCase();
+  const pass=document.getElementById('alPass').value;
+  const errEl=document.getElementById('alErr');
+  const btn=document.getElementById('loginBtn');
+  errEl.textContent='';
+  if(!email||!pass){errEl.textContent='⚠ Fill all fields';return;}
+  btn.disabled=true; btn.textContent='CONNECTING...';
+  try {
+    const creds=await ensureAdminDoc();
+    if(email===creds.email.toLowerCase()&&pass===creds.password){
+      document.getElementById('adminLogin').classList.remove('show');
+      document.getElementById('mainShell').classList.add('visible');
+      document.getElementById('adminEmailDisplay').textContent=email.split('@')[0].toUpperCase();
+      document.getElementById('adminInitial').textContent=email[0].toUpperCase();
+      document.getElementById('setEmail').value=creds.email;
+      startRealtimeListeners();
+      logActivity('Admin logged in','neon');
+      toast('✓ WELCOME BACK, '+email.split('@')[0].toUpperCase());
+    } else {
+      errEl.textContent='⚠ Invalid credentials';
+      btn.disabled=false; btn.textContent='ACCESS TERMINAL';
+    }
+  } catch(e){
+    errEl.textContent='⚠ Connection error';
+    btn.disabled=false; btn.textContent='ACCESS TERMINAL';
+  }
+};
+
+window.adminLogout = function(){
+  if(unsubUsers){unsubUsers();unsubUsers=null;}
+  if(unsubProofs){unsubProofs();unsubProofs=null;}
+  document.getElementById('mainShell').classList.remove('visible');
+  document.getElementById('adminLogin').classList.add('show');
+  document.getElementById('alEmail').value='';
+  document.getElementById('alPass').value='';
+  document.getElementById('alErr').textContent='';
+  document.getElementById('loginBtn').disabled=false;
+  document.getElementById('loginBtn').textContent='ACCESS TERMINAL';
+  toast('SESSION TERMINATED','err');
+};
+
+// ── REALTIME LISTENERS ────────────────────────────────────────────
+function startRealtimeListeners(){
+  // Users listener
+  unsubUsers = onSnapshot(collection(db,'users'),(snap)=>{
+    allUsers=snap.docs.map(d=>({id:d.id,...d.data()}));
+    refreshDashboard();
+    renderUsersTable();
+  });
+  // Proofs listener
+  unsubProofs = onSnapshot(collection(db,'proofs'),(snap)=>{
+    allProofs=snap.docs.map(d=>({docId:d.id,...d.data()}));
+    refreshDashboard();
+    renderProofQueue();
+  });
+}
+
+// ── NAV ───────────────────────────────────────────────────────────
+window.navTo = function(page,el){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('page-'+page).classList.add('active');
+  if(page==='broadcast') renderBroadcastHistory();
+};
+
+// ── DASHBOARD ─────────────────────────────────────────────────────
+function refreshDashboard(){
+  const total=allUsers.length;
+  const verified=allUsers.filter(u=>u.status==='verified').length;
+  const pending=allUsers.filter(u=>u.status==='pending').length;
+  const pendingProofs=allProofs.filter(p=>p.status==='pending').length;
+
+  document.getElementById('s-total').textContent=total;
+  document.getElementById('s-active').textContent=verified;
+  document.getElementById('s-pending').textContent=pending;
+  document.getElementById('s-proofs').textContent=pendingProofs;
+  document.getElementById('usersCount').textContent=total;
+
+  const pc=document.getElementById('proofsCount');
+  if(pendingProofs>0){pc.textContent=pendingProofs;pc.style.display='inline';}
+  else pc.style.display='none';
+  document.getElementById('pendingProofBadge').textContent=pendingProofs;
+
+  if(total>0){
+    document.getElementById('bar-total').style.width=Math.min(total*8,100)+'%';
+    document.getElementById('bar-active').style.width=Math.round(verified/total*100)+'%';
+    document.getElementById('bar-pending').style.width=Math.round(pending/total*100)+'%';
+    document.getElementById('bar-proofs').style.width=Math.min(pendingProofs*20,100)+'%';
+  }
+
+  // Activity feed
+  const feed=document.getElementById('activityFeed');
+  if(activityLog.length===0){feed.innerHTML='<div class="empty-state"><div class="e-icon">📡</div>No activity yet</div>';}
+  else feed.innerHTML=activityLog.slice(0,8).map(a=>`<div class="feed-item"><div class="feed-dot ${a.color}"></div><div><div class="feed-text">${a.msg}</div><div class="feed-time">${a.time}</div></div></div>`).join('');
+
+  // Dash proof queue
+  const pending_proofs=allProofs.filter(p=>p.status==='pending');
+  const dpq=document.getElementById('dashProofQueue');
+  if(pending_proofs.length===0){dpq.innerHTML='<div class="empty-state"><div class="e-icon">✅</div>No pending proofs</div>';}
+  else dpq.innerHTML=pending_proofs.map(p=>`<div class="proof-item"><div class="proof-thumb">📄</div><div class="proof-info"><div class="proof-uname">${p.userName||p.userEmail}</div><div class="proof-step">${p.type} · ${p.submitted}</div></div><div class="proof-actions"><button class="a-btn approve" onclick="reviewProof('${p.docId}','${p.userEmail}','verified')">✓ VERIFY</button><button class="a-btn ban" onclick="reviewProof('${p.docId}','${p.userEmail}','rejected')">✕</button></div></div>`).join('');
+}
+
+function logActivity(msg,color){
+  const now=new Date();
+  activityLog.unshift({msg,color:color||'neon',time:now.toLocaleTimeString('en-IN',{hour12:false})});
+  if(activityLog.length>20) activityLog.pop();
+}
+
+// ── USERS TABLE ───────────────────────────────────────────────────
+window.renderUsersTable = function(){
+  const q=(document.getElementById('userSearch').value||'').toLowerCase();
+  const filtered=allUsers.filter(u=>!q||u.name?.toLowerCase().includes(q)||u.email?.toLowerCase().includes(q));
+  const tbody=document.getElementById('usersTableBody');
+  if(filtered.length===0){tbody.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--dim);padding:30px;letter-spacing:2px;">NO USERS FOUND</td></tr>';return;}
+  tbody.innerHTML=filtered.map(u=>`
+    <tr>
+      <td><div class="u-name"><div class="u-avatar">${(u.name||'?')[0]}</div><div><div class="u-nm">${u.name||'—'}</div><div class="u-id">${u.email}</div></div></div></td>
+      <td style="color:var(--dim)">${u.email}</td>
+      <td><span class="status-pill ${u.status}">${u.status?.toUpperCase()}</span></td>
+      <td style="color:var(--dim)">${u.joined||'—'}</td>
+      <td><div class="action-btns">
+        <button class="a-btn view-btn" onclick="viewUser('${u.id}')">VIEW</button>
+        ${u.status!=='verified'?`<button class="a-btn approve" onclick="changeStatus('${u.id}','verified')">VERIFY</button>`:''}
+        ${u.status!=='banned'?`<button class="a-btn ban" onclick="changeStatus('${u.id}','banned')">BAN</button>`:`<button class="a-btn unban" onclick="changeStatus('${u.id}','unverified')">UNBAN</button>`}
+      </div></td>
+    </tr>`).join('');
+};
+
+window.changeStatus = async function(email,status){
+  try {
+    await updateDoc(doc(db,'users',email),{status});
+    logActivity(`${email} → ${status.toUpperCase()}`,status==='verified'?'green':status==='banned'?'red':'gold');
+    toast(`✓ ${email} → ${status.toUpperCase()}`);
+  } catch(e){ toast('Error updating status','err'); }
+};
+
+window.viewUser = function(email){
+  const u=allUsers.find(u=>u.id===email);
+  if(!u) return;
+  const userProofs=allProofs.filter(p=>p.userEmail===email);
+  document.getElementById('modalContent').innerHTML=
+    `<h3>USER PROFILE</h3>
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;">
+      <div style="width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--neon),var(--neon2));display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#000;">${(u.name||'?')[0]}</div>
+      <div><div style="font-size:14px;color:var(--text)">${u.name}</div><div style="font-size:9px;color:var(--dim)">${u.email}</div></div>
+    </div>
+    <div class="udr"><span class="udr-k">EMAIL</span><span class="udr-v">${u.email}</span></div>
+    <div class="udr"><span class="udr-k">PHONE</span><span class="udr-v">${u.phone||'—'}</span></div>
+    <div class="udr"><span class="udr-k">STATUS</span><span class="udr-v"><span class="status-pill ${u.status}">${u.status?.toUpperCase()}</span></span></div>
+    <div class="udr"><span class="udr-k">JOINED</span><span class="udr-v">${u.joined||'—'}</span></div>
+    <div class="udr"><span class="udr-k">PROOFS</span><span class="udr-v">${userProofs.length} submitted</span></div>
+    <div style="display:flex;gap:8px;margin-top:16px;">
+      ${u.status!=='verified'?`<button class="m-btn" onclick="changeStatus('${u.id}','verified');closeModal()">✓ VERIFY</button>`:''}
+      ${u.status!=='banned'?`<button class="m-btn red-btn" onclick="changeStatus('${u.id}','banned');closeModal()">BAN</button>`:`<button class="m-btn" onclick="changeStatus('${u.id}','unverified');closeModal()">UNBAN</button>`}
+    </div>`;
+  openModal();
+};
+
+// ── PROOFS ────────────────────────────────────────────────────────
+function renderProofQueue(){
+  const pending=allProofs.filter(p=>p.status==='pending');
+  const reviewed=allProofs.filter(p=>p.status!=='pending');
+  document.getElementById('proofQueueBadge').textContent=pending.length;
+
+  const pqEl=document.getElementById('proofQueueList');
+  pqEl.innerHTML=pending.length===0
+    ?'<div class="empty-state"><div class="e-icon">✅</div>No pending proofs!</div>'
+    :pending.map(p=>`<div class="proof-item"><div class="proof-thumb">📄</div><div class="proof-info"><div class="proof-uname">${p.userName||p.userEmail} <span style="color:var(--dim);font-size:9px">· ${p.userEmail}</span></div><div class="proof-step">${p.type} · Submitted ${p.submitted}</div></div><div class="proof-actions"><button class="a-btn approve" onclick="reviewProof('${p.docId}','${p.userEmail}','verified')">✓ VERIFY</button><button class="a-btn ban" onclick="reviewProof('${p.docId}','${p.userEmail}','rejected')">✕ REJECT</button></div></div>`).join('');
+
+  const phEl=document.getElementById('proofHistoryList');
+  phEl.innerHTML=reviewed.length===0
+    ?'<div class="empty-state"><div class="e-icon">📂</div>No history yet</div>'
+    :reviewed.map(p=>`<div class="proof-item"><div class="proof-thumb">${p.status==='verified'?'✅':'❌'}</div><div class="proof-info"><div class="proof-uname">${p.userName||p.userEmail}</div><div class="proof-step">${p.type} · ${p.status.toUpperCase()}</div></div><span class="status-pill ${p.status==='verified'?'verified':'banned'}">${p.status.toUpperCase()}</span></div>`).join('');
+}
+
+window.reviewProof = async function(docId,userEmail,decision){
+  try {
+    await updateDoc(doc(db,'proofs',docId),{status:decision});
+    if(decision==='verified'){
+      await updateDoc(doc(db,'users',userEmail),{status:'verified'});
+    }
+    logActivity(`Proof ${decision} for ${userEmail}`,decision==='verified'?'green':'red');
+    toast(decision==='verified'?`✓ VERIFIED — ${userEmail}`:`✕ REJECTED`,decision==='verified'?'ok':'err');
+  } catch(e){ toast('Error reviewing proof','err'); }
+};
+
+// ── BROADCAST ─────────────────────────────────────────────────────
+window.sendBroadcast = async function(){
+  const type=document.getElementById('bcType').value;
+  const title=document.getElementById('bcTitle').value.trim();
+  const msg=document.getElementById('bcMsg').value.trim();
+  if(!title||!msg){toast('Title and message required!','err');return;}
+  const icons={info:'📢',warning:'⚠️',success:'🎉',urgent:'🚨'};
+  const btn=document.getElementById('bcBtn');
+  btn.disabled=true;
+  try {
+    await addDoc(collection(db,'broadcasts'),{type,title,msg,icon:icons[type],time:new Date().toLocaleString(),createdAt:serverTimestamp()});
+    document.getElementById('bcTitle').value='';
+    document.getElementById('bcMsg').value='';
+    renderBroadcastHistory();
+    logActivity(`Broadcast: "${title}"`,'gold');
+    toast('📡 BROADCAST SENT');
+  } catch(e){ toast('Error sending broadcast','err'); }
+  btn.disabled=false;
+};
+
+async function renderBroadcastHistory(){
+  try {
+    const snap=await getDocs(collection(db,'broadcasts'));
+    const arr=snap.docs.map(d=>d.data()).sort((a,b)=>b.time>a.time?1:-1);
+    const el=document.getElementById('broadcastHistory');
+    if(arr.length===0){el.innerHTML='<div class="empty-state"><div class="e-icon">📭</div>No broadcasts yet</div>';return;}
+    el.innerHTML=arr.map(b=>`<div style="background:rgba(0,245,212,0.03);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:8px;"><div style="font-size:12px;color:var(--text);margin-bottom:6px;line-height:1.6">${b.icon} <strong style="color:var(--neon)">${b.title}</strong><br>${b.msg}</div><div style="font-size:9px;color:var(--dim)">${b.type?.toUpperCase()} · ${b.time}</div></div>`).join('');
+  } catch(e){}
+}
+
+// ── SETTINGS ──────────────────────────────────────────────────────
+window.saveSettings = async function(){
+  const email=document.getElementById('setEmail').value.trim();
+  const pass=document.getElementById('setPass').value;
+  const conf=document.getElementById('setPassConf').value;
+  if(!email){toast('Email required!','err');return;}
+  if(pass&&pass!==conf){toast('Passwords do not match!','err');return;}
+  try {
+    const update={email};
+    if(pass) update.password=pass;
+    await setDoc(doc(db,'admin','creds'),update,{merge:true});
+    document.getElementById('adminEmailDisplay').textContent=email.split('@')[0].toUpperCase();
+    toast('✓ CREDENTIALS SAVED');
+  } catch(e){ toast('Error saving settings','err'); }
+};
+
+// ── MODAL ─────────────────────────────────────────────────────────
+window.openModal  = function(){ document.getElementById('modalOverlay').classList.add('open'); };
+window.closeModal = function(){ document.getElementById('modalOverlay').classList.remove('open'); };
+document.getElementById('modalOverlay').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+// ── TOAST ─────────────────────────────────────────────────────────
+let toastTimer;
+window.toast = function(msg,type){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast'+(type?' '+type:'');
+  clearTimeout(toastTimer);
+  setTimeout(()=>t.classList.add('show'),10);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+};
+function toast(msg,type){ window.toast(msg,type); }
+
+</script>
+</body>
+</html>

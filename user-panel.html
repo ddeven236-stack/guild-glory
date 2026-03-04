@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GUILD GLORY</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --neon:#00f5d4;--pink:#ff2d8f;--purple:#c040ff;--red:#ff2d55;
+  --gold:#ffd60a;--green:#00ff88;--bg:#0a0010;--text:#e0d0f0;--dim:#5a4070;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{min-height:100vh;}
+body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monospace;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 70% 50% at 50% -10%,rgba(180,0,255,0.22) 0%,transparent 70%),
+    radial-gradient(ellipse 40% 30% at 85% 85%,rgba(255,45,143,0.12) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 35% at 5% 65%,rgba(0,245,212,0.07) 0%,transparent 60%);}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:linear-gradient(rgba(180,0,255,0.018) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(180,0,255,0.018) 1px,transparent 1px);
+  background-size:38px 38px;}
+.scanlines{position:fixed;inset:0;pointer-events:none;z-index:9997;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.07) 2px,rgba(0,0,0,0.07) 4px);}
+.particles{position:fixed;inset:0;pointer-events:none;z-index:1;}
+.p{position:absolute;border-radius:50%;animation:floatP linear infinite;}
+@keyframes floatP{0%{transform:translateY(100vh) scale(0);opacity:0}10%{opacity:.8;transform:translateY(85vh) scale(1)}90%{opacity:.5}100%{transform:translateY(-40px) scale(.5);opacity:0}}
+
+/* LOADING SCREEN */
+#loadingScreen{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;}
+#loadingScreen.hidden{display:none;}
+.loader-title{font-family:'Orbitron',monospace;font-size:32px;font-weight:900;letter-spacing:5px;
+  background:linear-gradient(135deg,#fff,#e8b0ff 35%,var(--pink));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:titlePulse 2s ease-in-out infinite;}
+@keyframes titlePulse{0%,100%{filter:drop-shadow(0 0 10px rgba(255,45,143,.4))}50%{filter:drop-shadow(0 0 25px rgba(255,45,143,.9))}}
+.loader-ring{width:44px;height:44px;border:3px solid rgba(180,0,255,0.2);border-top-color:var(--purple);border-radius:50%;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-text{font-size:10px;color:var(--dim);letter-spacing:4px;}
+
+/* AUTH */
+.auth-wrap{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto;animation:fadeIn .4s ease;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.auth-wrap.hidden{display:none;}
+.auth-card{background:linear-gradient(145deg,rgba(22,0,45,0.98),rgba(8,0,18,0.98));
+  border:1px solid rgba(180,0,255,0.45);border-radius:20px;padding:38px 28px;
+  max-width:390px;width:100%;position:relative;overflow:hidden;
+  box-shadow:0 0 80px rgba(180,0,255,0.2),inset 0 1px 0 rgba(255,255,255,0.06);
+  animation:popIn .5s cubic-bezier(.34,1.56,.64,1);}
+@keyframes popIn{from{transform:scale(.75) translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.auth-card::before{content:'';position:absolute;top:-1px;left:15%;right:15%;height:2px;
+  background:linear-gradient(90deg,transparent,var(--purple),var(--pink),var(--purple),transparent);
+  animation:borderGlow 3s ease-in-out infinite;}
+@keyframes borderGlow{0%,100%{opacity:.7}50%{opacity:1}}
+.gg-title{font-family:'Orbitron',monospace;font-size:40px;font-weight:900;line-height:1;
+  text-align:center;letter-spacing:5px;margin-bottom:4px;
+  background:linear-gradient(135deg,#fff 0%,#e8b0ff 35%,var(--pink) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 25px rgba(255,45,143,0.6));animation:titlePulse 4s ease-in-out infinite;}
+.gg-dev{font-size:10px;color:var(--neon);letter-spacing:5px;text-align:center;margin-bottom:26px;
+  text-shadow:0 0 10px rgba(0,245,212,0.5);}
+.tab-row{display:flex;border:1px solid rgba(180,0,255,0.3);border-radius:10px;overflow:hidden;margin-bottom:22px;}
+.tab-btn{flex:1;padding:11px;background:transparent;border:none;color:var(--dim);
+  font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:3px;cursor:pointer;transition:all .3s;}
+.tab-btn.active{background:linear-gradient(135deg,rgba(180,0,255,0.2),rgba(255,45,143,0.1));color:#fff;}
+.f-input{width:100%;background:rgba(180,0,255,0.07);border:1px solid rgba(180,0,255,0.3);
+  border-radius:10px;padding:13px 16px;color:#fff;font-family:'Share Tech Mono',monospace;
+  font-size:13px;outline:none;transition:all .3s;margin-bottom:12px;letter-spacing:1px;}
+.f-input::placeholder{color:var(--dim);}
+.f-input:focus{border-color:var(--purple);box-shadow:0 0 18px rgba(180,0,255,0.25);}
+.f-err{font-size:10px;color:var(--red);min-height:15px;margin-bottom:8px;letter-spacing:1px;}
+.btn-red{width:100%;padding:15px;border:none;border-radius:11px;
+  background:linear-gradient(135deg,#cc0033,var(--purple));color:#fff;
+  font-family:'Orbitron',monospace;font-size:13px;font-weight:700;letter-spacing:5px;
+  cursor:pointer;position:relative;overflow:hidden;transition:all .3s;
+  box-shadow:0 4px 25px rgba(200,0,50,0.35);}
+.btn-red::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.18),transparent);
+  animation:sweep 2.5s linear infinite;}
+@keyframes sweep{to{left:100%}}
+.btn-red:hover{transform:translateY(-2px);box-shadow:0 8px 35px rgba(200,0,50,0.5);}
+.btn-red:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.btn-purple-out{width:100%;padding:14px;border:1px solid rgba(180,0,255,0.55);border-radius:11px;
+  background:transparent;color:var(--purple);font-family:'Orbitron',monospace;
+  font-size:13px;font-weight:700;letter-spacing:4px;cursor:pointer;transition:all .3s;margin-top:10px;}
+.btn-purple-out:hover{background:rgba(180,0,255,0.12);border-color:var(--purple);color:#fff;}
+.hint{font-size:9px;color:var(--dim);text-align:center;margin-top:13px;letter-spacing:1px;}
+.hint span{color:var(--neon);cursor:pointer;}
+
+/* MAIN */
+.main-wrap{display:none;min-height:100vh;position:relative;z-index:2;padding:26px 18px 56px;max-width:480px;margin:0 auto;}
+.main-wrap.visible{display:block;animation:slideUp .45s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.dash-title{font-family:'Orbitron',monospace;font-size:52px;font-weight:900;line-height:.95;
+  text-align:center;letter-spacing:5px;margin-bottom:5px;
+  background:linear-gradient(135deg,#fff 0%,#e8b0ff 35%,var(--pink) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 25px rgba(255,45,143,0.6));animation:titlePulse 4s ease-in-out infinite;}
+.dash-dev{font-size:11px;color:var(--neon);letter-spacing:5px;text-align:center;margin-bottom:22px;text-shadow:0 0 10px rgba(0,245,212,0.5);}
+.info-box{background:linear-gradient(145deg,rgba(22,0,45,0.92),rgba(8,0,18,0.92));
+  border:1px solid rgba(180,0,255,0.35);border-radius:16px;padding:18px 20px;
+  margin-bottom:18px;position:relative;overflow:hidden;}
+.info-box::before{content:'';position:absolute;top:-1px;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--purple),transparent);}
+.info-row{font-size:13px;color:var(--text);margin-bottom:6px;line-height:1.5;}
+.val{font-weight:700;}
+.val.unverified{color:var(--gold);}
+.val.pending{color:var(--gold);animation:blink .8s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+.val.verified{color:var(--green);}
+.val.banned{color:var(--red);}
+.act-label{font-size:9px;color:var(--neon);letter-spacing:4px;margin:12px 0 6px;}
+.act-divider{border:none;border-top:1px dashed rgba(180,0,255,0.25);margin-bottom:10px;}
+.log-line{font-size:11px;color:#b0a0c0;padding:2px 0;line-height:1.6;animation:logIn .3s ease;}
+@keyframes logIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.log-line .ts{color:var(--neon);}
+.field-wrap{margin-bottom:14px;}
+.gg-input{width:100%;background:rgba(180,0,255,0.07);border:1px solid rgba(180,0,255,0.4);
+  border-radius:11px;padding:16px 18px;color:#fff;font-family:'Share Tech Mono',monospace;
+  font-size:14px;letter-spacing:2px;outline:none;transition:all .3s;}
+.gg-input::placeholder{color:rgba(180,0,255,0.4);letter-spacing:3px;}
+.gg-input:focus{border-color:var(--purple);box-shadow:0 0 18px rgba(180,0,255,0.28);}
+.gg-select{width:100%;background:rgba(180,0,255,0.07);border:1px solid rgba(180,0,255,0.5);
+  border-radius:11px;padding:16px 18px;color:var(--neon);font-family:'Share Tech Mono',monospace;
+  font-size:14px;letter-spacing:2px;outline:none;transition:all .3s;appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath fill='%2300f5d4' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 16px center;background-color:rgba(180,0,255,0.07);}
+.gg-select option{background:#1a0030;color:#fff;}
+.bots-row{display:flex;align-items:center;gap:30px;margin-bottom:20px;padding:4px 2px;}
+.bot-option{display:flex;align-items:center;gap:9px;cursor:pointer;user-select:none;}
+.bot-radio{width:19px;height:19px;border-radius:50%;border:2px solid rgba(180,0,255,0.5);
+  background:transparent;position:relative;transition:all .3s;flex-shrink:0;}
+.bot-radio.checked{border-color:#fff;box-shadow:0 0 10px rgba(255,255,255,0.3);}
+.bot-radio.checked::after{content:'';position:absolute;inset:3px;border-radius:50%;background:#fff;
+  animation:dotPop .2s cubic-bezier(.34,1.56,.64,1);}
+@keyframes dotPop{from{transform:scale(0)}to{transform:scale(1)}}
+.bot-label{font-size:13px;color:var(--text);letter-spacing:2px;}
+.btns-col{display:flex;flex-direction:column;gap:12px;}
+
+/* TASKS */
+.tasks-wrap{display:none;min-height:100vh;position:relative;z-index:2;padding:24px 18px 56px;max-width:480px;margin:0 auto;}
+.tasks-wrap.visible{display:block;animation:slideUp .45s ease;}
+.back-btn{display:flex;align-items:center;gap:7px;background:none;border:none;
+  color:var(--text);font-family:'Share Tech Mono',monospace;font-size:12px;
+  letter-spacing:2px;cursor:pointer;padding:8px 0;margin-bottom:20px;transition:color .2s;}
+.back-btn:hover{color:var(--neon);}
+.tasks-title{font-family:'Orbitron',monospace;font-size:46px;font-weight:900;
+  background:linear-gradient(135deg,#fff,#e8b0ff 35%,var(--pink));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  text-align:center;line-height:1;letter-spacing:5px;
+  filter:drop-shadow(0 0 22px rgba(255,45,143,0.6));animation:titlePulse 4s ease-in-out infinite;}
+.tasks-sub{font-size:11px;color:var(--neon);letter-spacing:5px;text-align:center;margin:8px 0 30px;text-shadow:0 0 10px rgba(0,245,212,0.5);}
+.step-block{border-left:3px solid var(--pink);padding:0 0 28px 22px;position:relative;}
+.step-block.last{border-left-color:transparent;padding-bottom:0;}
+.step-block::before{content:'';position:absolute;top:2px;left:-7px;width:11px;height:11px;
+  border-radius:50%;background:var(--pink);box-shadow:0 0 12px var(--pink);
+  animation:dotGlow 1.5s ease-in-out infinite;}
+@keyframes dotGlow{0%,100%{box-shadow:0 0 8px var(--pink)}50%{box-shadow:0 0 20px var(--pink),0 0 35px rgba(255,45,143,0.4)}}
+.step-title{font-size:14px;color:var(--text);line-height:1.6;margin-bottom:12px;}
+.step-title strong{color:#fff;}
+.social-box{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;
+  margin-bottom:4px;text-decoration:none;transition:all .35s;position:relative;overflow:hidden;cursor:pointer;}
+.social-box::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s;
+  background:linear-gradient(135deg,rgba(255,255,255,0.05),transparent);}
+.social-box:hover::before{opacity:1;}
+.social-box:hover{transform:translateY(-2px);}
+.social-box.insta{background:linear-gradient(135deg,rgba(193,53,132,0.15),rgba(253,29,29,0.1),rgba(252,176,69,0.1));border:1px solid rgba(193,53,132,0.5);}
+.social-box.insta:hover{box-shadow:0 6px 24px rgba(193,53,132,0.3);border-color:rgba(193,53,132,0.8);}
+.social-box.yt{background:linear-gradient(135deg,rgba(255,0,0,0.15),rgba(200,0,0,0.08));border:1px solid rgba(255,0,0,0.4);}
+.social-box.yt:hover{box-shadow:0 6px 24px rgba(255,0,0,0.25);border-color:rgba(255,0,0,0.7);}
+.social-icon{font-size:26px;flex-shrink:0;}
+.social-info{flex:1;}
+.social-name{font-size:12px;color:#fff;font-weight:700;letter-spacing:2px;margin-bottom:2px;}
+.social-url{font-size:9px;letter-spacing:1px;word-break:break-all;}
+.social-box.insta .social-url{color:rgba(193,53,132,0.8);}
+.social-box.yt .social-url{color:rgba(255,80,80,0.8);}
+.social-arrow{font-size:14px;color:rgba(255,255,255,0.3);}
+.upload-label{font-size:11px;color:var(--neon);letter-spacing:3px;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.upload-label::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--neon);box-shadow:0 0 8px var(--neon);display:inline-block;}
+.upload-box{border:1px dashed rgba(180,0,255,0.5);border-radius:11px;margin-bottom:6px;background:rgba(180,0,255,0.04);overflow:hidden;transition:all .3s;}
+.upload-box:hover{border-color:var(--purple);background:rgba(180,0,255,0.08);}
+.upload-box input[type=file]{width:100%;padding:13px 14px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:11px;cursor:pointer;background:transparent;border:none;outline:none;}
+.upload-box input[type=file]::file-selector-button{background:linear-gradient(135deg,rgba(180,0,255,0.2),rgba(255,45,143,0.1));border:1px solid rgba(180,0,255,0.45);border-radius:7px;color:#fff;padding:7px 14px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:11px;margin-right:12px;transition:all .25s;}
+.upload-box input[type=file]::file-selector-button:hover{background:rgba(180,0,255,0.35);}
+.file-chosen{font-size:10px;color:var(--green);padding:0 14px 10px;display:none;animation:logIn .3s ease;}
+.file-chosen.show{display:block;}
+.upload-group{margin-bottom:18px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:linear-gradient(135deg,rgba(15,0,30,0.98),rgba(8,0,18,0.98));
+  border:1px solid rgba(180,0,255,0.4);color:#fff;padding:13px 26px;border-radius:12px;
+  font-size:12px;letter-spacing:1px;z-index:9999;box-shadow:0 0 30px rgba(180,0,255,0.25);
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1),opacity .3s;opacity:0;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+.toast.ok{border-color:rgba(0,255,136,0.5);color:var(--green);}
+.toast.err{border-color:rgba(255,45,85,0.5);color:var(--red);}
+.toast.gold{border-color:rgba(255,214,10,0.5);color:var(--gold);}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:rgba(180,0,255,0.25);border-radius:2px;}
+</style>
+</head>
+<body>
+<div class="scanlines"></div>
+<div class="particles" id="particles"></div>
+<div class="toast" id="toast"></div>
+
+<!-- LOADING -->
+<div id="loadingScreen">
+  <div class="loader-title">GUILD GLORY</div>
+  <div class="loader-ring"></div>
+  <div class="loader-text">CONNECTING...</div>
+</div>
+
+<!-- AUTH -->
+<div class="auth-wrap hidden" id="authWrap">
+  <div class="auth-card">
+    <div class="gg-title">GUILD<br>GLORY</div>
+    <div class="gg-dev">DEVELOPED BY BESTU OFFICIAL</div>
+    <div class="tab-row">
+      <button class="tab-btn active" id="tabLogin" onclick="switchTab('login')">LOGIN</button>
+      <button class="tab-btn" id="tabReg" onclick="switchTab('register')">REGISTER</button>
+    </div>
+    <div id="loginForm">
+      <input class="f-input" id="lg-email" type="email" placeholder="EMAIL ADDRESS" onkeydown="if(event.key==='Enter')doLogin()"/>
+      <input class="f-input" id="lg-pass" type="password" placeholder="PASSWORD" onkeydown="if(event.key==='Enter')doLogin()"/>
+      <div class="f-err" id="lg-err"></div>
+      <button class="btn-red" id="loginBtn" onclick="doLogin()">ENTER PORTAL</button>
+      <div class="hint">No account? <span onclick="switchTab('register')">REGISTER HERE</span></div>
+    </div>
+    <div id="regForm" style="display:none">
+      <input class="f-input" id="rg-name" placeholder="FULL NAME"/>
+      <input class="f-input" id="rg-email" type="email" placeholder="EMAIL ADDRESS"/>
+      <input class="f-input" id="rg-phone" placeholder="PHONE NUMBER"/>
+      <input class="f-input" id="rg-pass" type="password" placeholder="CREATE PASSWORD"/>
+      <input class="f-input" id="rg-cpass" type="password" placeholder="CONFIRM PASSWORD"/>
+      <div class="f-err" id="rg-err"></div>
+      <button class="btn-red" id="regBtn" onclick="doRegister()">CREATE ACCOUNT</button>
+      <div class="hint">Have account? <span onclick="switchTab('login')">LOGIN HERE</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN DASHBOARD -->
+<div class="main-wrap" id="mainWrap">
+  <div style="text-align:center;margin-bottom:22px;padding-top:8px;">
+    <div class="dash-title">GUILD<br>GLORY</div>
+    <div class="dash-dev">DEVELOPED BY BESTU OFFICIAL</div>
+  </div>
+  <div class="info-box">
+    <div class="info-row">User: <span class="val" id="dashUserName">—</span></div>
+    <div class="info-row">Access Status: <span class="val" id="dashStatus">UNVERIFIED</span></div>
+    <div class="act-label">ACTIVITY LOG:</div>
+    <hr class="act-divider"/>
+    <div id="activityLog"><div class="log-line"><span class="ts">[--:--]</span> Waiting...</div></div>
+  </div>
+  <div class="field-wrap">
+    <input class="gg-input" id="guildId" placeholder="ENTER GUILD ID"/>
+  </div>
+  <div class="field-wrap">
+    <select class="gg-select" id="serverSelect">
+      <option value="" disabled selected>SELECT SERVER</option>
+      <option value="ASIA PACIFIC">ASIA PACIFIC</option>
+      <option value="EUROPE">EUROPE</option>
+      <option value="NORTH AMERICA">NORTH AMERICA</option>
+      <option value="INDIA">INDIA</option>
+      <option value="MIDDLE EAST">MIDDLE EAST</option>
+    </select>
+  </div>
+  <div class="bots-row">
+    <div class="bot-option" onclick="selectBots(4)"><div class="bot-radio" id="bot-4"></div><span class="bot-label">4 BOTS</span></div>
+    <div class="bot-option" onclick="selectBots(8)"><div class="bot-radio" id="bot-8"></div><span class="bot-label">8 BOTS</span></div>
+    <div class="bot-option" onclick="selectBots(12)"><div class="bot-radio" id="bot-12"></div><span class="bot-label">12 BOTS</span></div>
+  </div>
+  <div class="btns-col">
+    <button class="btn-red" onclick="launchBots()">LAUNCH BOTS</button>
+    <button class="btn-purple-out" onclick="showTasks()">FREE GLORY TASKS</button>
+    <button class="btn-purple-out" style="border-color:rgba(255,45,85,0.4);color:var(--red);margin-top:4px;" onclick="doLogout()">LOGOUT</button>
+  </div>
+</div>
+
+<!-- TASKS PAGE -->
+<div class="tasks-wrap" id="tasksWrap">
+  <button class="back-btn" onclick="hideTasks()">← BACK</button>
+  <div class="tasks-title">TASKS</div>
+  <div class="tasks-sub">UPLOAD PROOF FOR ACCESS</div>
+  <div class="step-block">
+    <div class="step-title"><strong>Step 1:</strong> Instagram id follow and screenshot.</div>
+    <a class="social-box insta" href="https://www.instagram.com/_bestu_007_?igsh=MXA5dWxiZ2E2a3E1Mw==" target="_blank">
+      <span class="social-icon">📸</span>
+      <div class="social-info"><div class="social-name">FOLLOW ON INSTAGRAM</div><div class="social-url">instagram.com/_bestu_007_</div></div>
+      <span class="social-arrow">↗</span>
+    </a>
+  </div>
+  <div class="step-block">
+    <div class="step-title"><strong>Step 2:</strong> YouTube channel subscribe and screenshot.</div>
+    <a class="social-box yt" href="https://www.youtube.com/@BESTU_OFFICIAL" target="_blank">
+      <span class="social-icon">▶️</span>
+      <div class="social-info"><div class="social-name">SUBSCRIBE ON YOUTUBE</div><div class="social-url">youtube.com/@BESTU_OFFICIAL</div></div>
+      <span class="social-arrow">↗</span>
+    </a>
+  </div>
+  <div class="step-block last">
+    <div class="step-title"><strong>Step 3:</strong> Upload both screenshots below and wait for admin approval.</div>
+    <div class="upload-group">
+      <div class="upload-label">Instagram Follow Screenshot</div>
+      <div class="upload-box"><input type="file" accept="image/*" id="file1" onchange="fileChosen(this,'fc1')"/></div>
+      <div class="file-chosen" id="fc1"></div>
+    </div>
+    <div class="upload-group">
+      <div class="upload-label">YouTube Subscribe Screenshot</div>
+      <div class="upload-box"><input type="file" accept="image/*" id="file2" onchange="fileChosen(this,'fc2')"/></div>
+      <div class="file-chosen" id="fc2"></div>
+    </div>
+    <button class="btn-red" id="submitBtn" onclick="submitTask()">SUBMIT TO ADMIN</button>
+  </div>
+</div>
+
+<!-- FIREBASE SDK -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc, onSnapshot, collection, addDoc, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCJLcVwdvzG9nuTtgJgUlCwEdgoxU17FFI",
+  authDomain: "guild-glory.firebaseapp.com",
+  projectId: "guild-glory",
+  storageBucket: "guild-glory.firebasestorage.app",
+  messagingSenderId: "424531328903",
+  appId: "1:424531328903:web:10f1ae6d00268abde65d22"
+};
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+
+// ── PARTICLES ─────────────────────────────────────────────────────
+(function(){
+  var c=document.getElementById('particles');
+  var colors=['#c040ff','#ff2d8f','#00f5d4','#fff','#ff2d55','#ffd60a'];
+  for(var i=0;i<25;i++){
+    var p=document.createElement('div');p.className='p';
+    var col=colors[Math.floor(Math.random()*colors.length)];
+    var sz=Math.random()*3.5+1;
+    p.style.cssText='left:'+Math.random()*100+'%;width:'+sz+'px;height:'+sz+'px;background:'+col
+      +';animation-duration:'+(Math.random()*14+8)+'s;animation-delay:-'+(Math.random()*20)+'s'
+      +';opacity:'+(Math.random()*.55+.1)+';box-shadow:0 0 5px '+col+';';
+    c.appendChild(p);
+  }
+})();
+
+// ── STATE ─────────────────────────────────────────────────────────
+let currentUser = null;
+let selectedBots = 0;
+let unsubscribeListener = null;
+
+// ── HIDE LOADING ──────────────────────────────────────────────────
+setTimeout(() => {
+  document.getElementById('loadingScreen').classList.add('hidden');
+  document.getElementById('authWrap').classList.remove('hidden');
+}, 1200);
+
+// ── HELPERS ───────────────────────────────────────────────────────
+function pad(n){ return n<10?'0'+n:String(n); }
+function nowTs(){
+  const n=new Date();
+  return '['+pad(n.getHours())+':'+pad(n.getMinutes())+']';
+}
+function addLog(ts,msg){
+  const el=document.getElementById('activityLog');
+  if(el.children.length===1&&el.children[0].textContent.includes('Waiting')){el.innerHTML='';}
+  const line=document.createElement('div');
+  line.className='log-line';
+  line.innerHTML='<span class="ts">'+ts+'</span> '+msg;
+  el.insertBefore(line,el.firstChild);
+  while(el.children.length>6) el.removeChild(el.lastChild);
+}
+function updateStatusDisplay(status){
+  const el=document.getElementById('dashStatus');
+  const map={unverified:'UNVERIFIED',pending:'PENDING',verified:'VERIFIED',banned:'BANNED'};
+  el.textContent=map[status]||status.toUpperCase();
+  el.className='val '+status;
+}
+
+// ── TAB SWITCH ────────────────────────────────────────────────────
+window.switchTab = function(tab){
+  document.getElementById('tabLogin').classList.toggle('active',tab==='login');
+  document.getElementById('tabReg').classList.toggle('active',tab==='register');
+  document.getElementById('loginForm').style.display=tab==='login'?'block':'none';
+  document.getElementById('regForm').style.display=tab==='register'?'block':'none';
+  document.getElementById('lg-err').textContent='';
+  document.getElementById('rg-err').textContent='';
+};
+
+// ── LOGIN ─────────────────────────────────────────────────────────
+window.doLogin = async function(){
+  const email = document.getElementById('lg-email').value.trim().toLowerCase();
+  const pass  = document.getElementById('lg-pass').value;
+  const err   = document.getElementById('lg-err');
+  const btn   = document.getElementById('loginBtn');
+  err.textContent='';
+  if(!email||!pass){err.textContent='⚠ Fill all fields';return;}
+  btn.disabled=true; btn.textContent='CONNECTING...';
+  try {
+    const snap = await getDoc(doc(db,'users',email));
+    if(!snap.exists()){err.textContent='⚠ Email not registered';btn.disabled=false;btn.textContent='ENTER PORTAL';return;}
+    const data = snap.data();
+    if(data.password!==pass){err.textContent='⚠ Wrong password';btn.disabled=false;btn.textContent='ENTER PORTAL';return;}
+    if(data.status==='banned'){err.textContent='⚠ Account banned by admin';btn.disabled=false;btn.textContent='ENTER PORTAL';return;}
+    currentUser={id:email,...data};
+    enterDashboard();
+  } catch(e){
+    err.textContent='⚠ Connection error. Try again.';
+    btn.disabled=false; btn.textContent='ENTER PORTAL';
+  }
+};
+
+// ── REGISTER ─────────────────────────────────────────────────────
+window.doRegister = async function(){
+  const name  = document.getElementById('rg-name').value.trim();
+  const email = document.getElementById('rg-email').value.trim().toLowerCase();
+  const phone = document.getElementById('rg-phone').value.trim();
+  const pass  = document.getElementById('rg-pass').value;
+  const cpass = document.getElementById('rg-cpass').value;
+  const err   = document.getElementById('rg-err');
+  const btn   = document.getElementById('regBtn');
+  err.textContent='';
+  if(!name||!email||!phone||!pass){err.textContent='⚠ All fields required';return;}
+  if(pass.length<6){err.textContent='⚠ Password min 6 chars';return;}
+  if(pass!==cpass){err.textContent='⚠ Passwords do not match';return;}
+  btn.disabled=true; btn.textContent='CREATING...';
+  try {
+    const snap = await getDoc(doc(db,'users',email));
+    if(snap.exists()){err.textContent='⚠ Email already registered';btn.disabled=false;btn.textContent='CREATE ACCOUNT';return;}
+    const userData = {
+      name: name.toUpperCase(), email, phone, password: pass,
+      status: 'unverified',
+      joined: new Date().toISOString().split('T')[0],
+      createdAt: serverTimestamp()
+    };
+    await setDoc(doc(db,'users',email), userData);
+    currentUser={id:email,...userData};
+    enterDashboard('register');
+  } catch(e){
+    err.textContent='⚠ Connection error. Try again.';
+    btn.disabled=false; btn.textContent='CREATE ACCOUNT';
+  }
+};
+
+// ── ENTER DASHBOARD ───────────────────────────────────────────────
+function enterDashboard(mode){
+  document.getElementById('authWrap').classList.add('hidden');
+  document.getElementById('tasksWrap').classList.remove('visible');
+  document.getElementById('mainWrap').classList.add('visible');
+  document.getElementById('dashUserName').textContent=currentUser.name;
+  updateStatusDisplay(currentUser.status);
+  addLog(nowTs(), mode==='register'?'Account Created.':'Logged In.');
+  toast('WELCOME, '+currentUser.name.split(' ')[0],'ok');
+  startRealtimeListener();
+}
+
+// ── REALTIME LISTENER — listens for admin changes LIVE ───────────
+function startRealtimeListener(){
+  if(unsubscribeListener) unsubscribeListener();
+  unsubscribeListener = onSnapshot(doc(db,'users',currentUser.id), (snap)=>{
+    if(!snap.exists()||!currentUser) return;
+    const data = snap.data();
+    const oldStatus = currentUser.status;
+    currentUser = {id:currentUser.id,...data};
+    if(oldStatus !== data.status){
+      updateStatusDisplay(data.status);
+      const msgs={verified:'✅ Access VERIFIED by admin!',banned:'🚫 Account banned.',pending:'⏳ Proof received by admin.',unverified:'Account status reset.'};
+      addLog(nowTs(), msgs[data.status]||'Status: '+data.status.toUpperCase());
+      if(data.status==='verified') toast('🎉 ACCESS GRANTED!','ok');
+      if(data.status==='banned')   toast('🚫 ACCOUNT BANNED','err');
+    }
+  });
+}
+
+// ── LOGOUT ────────────────────────────────────────────────────────
+window.doLogout = function(){
+  if(unsubscribeListener){unsubscribeListener();unsubscribeListener=null;}
+  currentUser=null; selectedBots=0;
+  document.getElementById('mainWrap').classList.remove('visible');
+  document.getElementById('tasksWrap').classList.remove('visible');
+  document.getElementById('authWrap').classList.remove('hidden');
+  document.getElementById('lg-email').value='';
+  document.getElementById('lg-pass').value='';
+  document.getElementById('guildId').value='';
+  document.getElementById('serverSelect').selectedIndex=0;
+  [4,8,12].forEach(n=>document.getElementById('bot-'+n).classList.remove('checked'));
+  switchTab('login');
+  toast('SESSION ENDED','err');
+};
+
+// ── BOT SELECT ────────────────────────────────────────────────────
+window.selectBots = function(n){
+  selectedBots=n;
+  [4,8,12].forEach(b=>document.getElementById('bot-'+b).classList.toggle('checked',b===n));
+};
+
+// ── LAUNCH BOTS ───────────────────────────────────────────────────
+window.launchBots = function(){
+  const gid=document.getElementById('guildId').value.trim();
+  const srv=document.getElementById('serverSelect').value;
+  if(!gid){toast('Enter your Guild ID first!','err');return;}
+  if(!srv){toast('Select a server first!','err');return;}
+  if(!selectedBots){toast('Select number of bots!','err');return;}
+  if(currentUser.status==='unverified'||currentUser.status==='pending'){toast('Complete FREE GLORY TASKS first!','gold');return;}
+  if(currentUser.status==='banned'){toast('Account banned!','err');return;}
+  addLog(nowTs(),'Launching '+selectedBots+' bots → '+srv+'...');
+  toast('LAUNCHING '+selectedBots+' BOTS...','ok');
+  setTimeout(()=>{
+    addLog(nowTs(),selectedBots+' bots deployed to '+gid+'.');
+    toast(selectedBots+' BOTS DEPLOYED!','ok');
+  },2000);
+};
+
+// ── TASKS ─────────────────────────────────────────────────────────
+window.showTasks = function(){
+  document.getElementById('mainWrap').classList.remove('visible');
+  document.getElementById('tasksWrap').classList.add('visible');
+  window.scrollTo(0,0);
+};
+window.hideTasks = function(){
+  document.getElementById('tasksWrap').classList.remove('visible');
+  document.getElementById('mainWrap').classList.add('visible');
+  window.scrollTo(0,0);
+};
+window.fileChosen = function(input,id){
+  const el=document.getElementById(id);
+  if(input.files&&input.files[0]){
+    const f=input.files[0];
+    el.textContent='✓ '+f.name+' ('+(f.size/1024).toFixed(1)+' KB)';
+    el.classList.add('show');
+  } else { el.classList.remove('show'); }
+};
+
+window.submitTask = async function(){
+  const f1=document.getElementById('file1').files[0];
+  const f2=document.getElementById('file2').files[0];
+  if(!f1||!f2){toast('Upload both screenshots first!','err');return;}
+  if(currentUser.status==='verified'){toast('Already verified!','ok');return;}
+  const btn=document.getElementById('submitBtn');
+  btn.disabled=true; btn.textContent='SUBMITTING...';
+  try {
+    // Save proof to Firestore
+    await addDoc(collection(db,'proofs'),{
+      userId: currentUser.id,
+      userName: currentUser.name,
+      userEmail: currentUser.email,
+      type: 'Instagram + YouTube Proof',
+      files: [f1.name, f2.name],
+      submitted: new Date().toLocaleDateString(),
+      submittedAt: serverTimestamp(),
+      status: 'pending'
+    });
+    // Update user status to pending
+    await setDoc(doc(db,'users',currentUser.id),{status:'pending'},{merge:true});
+    currentUser.status='pending';
+    updateStatusDisplay('pending');
+    addLog(nowTs(),'Proof submitted — awaiting admin approval.');
+    document.getElementById('file1').value='';
+    document.getElementById('file2').value='';
+    document.getElementById('fc1').classList.remove('show');
+    document.getElementById('fc2').classList.remove('show');
+    toast('✅ SUBMITTED — WAITING FOR APPROVAL','ok');
+    setTimeout(()=>hideTasks(),1800);
+  } catch(e){
+    toast('Upload failed. Try again.','err');
+  }
+  btn.disabled=false; btn.textContent='SUBMIT TO ADMIN';
+};
+
+// ── TOAST ─────────────────────────────────────────────────────────
+let toastT;
+window.toast = function(msg,type){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast'+(type?' '+type:'');
+  clearTimeout(toastT);
+  setTimeout(()=>t.classList.add('show'),10);
+  toastT=setTimeout(()=>t.classList.remove('show'),3000);
+};
+function toast(msg,type){ window.toast(msg,type); }
+
+</script>
+</body>
+</html>
